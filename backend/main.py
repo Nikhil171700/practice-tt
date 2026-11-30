@@ -3,11 +3,11 @@ from routers.technical import router as technical_router
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, EmailStr, Field, field_validator
+from routers.fundamental import router as fundamental_router
 import json
 from pathlib import Path
 from dotenv import load_dotenv
 import os
-
 env_path = Path(__file__).resolve().parent / ".env"
 load_dotenv(dotenv_path=env_path, override=True)
 
@@ -25,6 +25,8 @@ from models import User
 from routers.company import router as company_router
 
 from dotenv import load_dotenv
+from routers.news import router as news_router
+
 
 load_dotenv()
 # PASSWORD HASHING
@@ -55,7 +57,6 @@ app = FastAPI(
     version="1.0.0"
 )
 
-
 # CORS CONFIGURATION
 
 app.add_middleware(
@@ -73,9 +74,10 @@ app.add_middleware(
 # COMPANY SEARCH ROUTER
 
 app.include_router(company_router)
-
 app.include_router(risk_router)
 app.include_router(technical_router)
+app.include_router(news_router)
+app.include_router(fundamental_router)
 # HOME API
 
 @app.get("/")

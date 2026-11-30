@@ -38,7 +38,6 @@ def analyze_technical(
             ticker
         )
 
-        # Step 4: Return the analysis
         return {
              "success": True,
     "ticker": ticker,
