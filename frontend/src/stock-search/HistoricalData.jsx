@@ -370,7 +370,10 @@ function HistoricalData({
   financialError,
   onBack,
   onRiskAnalysis,
-  onTechnicalAnalysis
+  onTechnicalAnalysis,
+    onNewsAnalysis,
+    onFundamentalAnalysis
+
 }) {
 
   // Format financial values
@@ -494,6 +497,20 @@ function HistoricalData({
           >
             Technical Analysis →
           </button>
+          <button
+  className="analyze-news-button"
+  onClick={onNewsAnalysis}
+  disabled={!company?.symbol}
+>
+  News Analysis →
+</button>
+<button
+  className="analyze-fundamental-button"
+  onClick={onFundamentalAnalysis}
+  disabled={!company?.yahooTicker}
+>
+  Fundamental Analysis →
+</button>
 
         </div>
 
