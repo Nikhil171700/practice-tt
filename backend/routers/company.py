@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Query, HTTPException
-from services.company_search import search_company
+from agents.news_agent.company_search import search_company
 
 router = APIRouter(
     prefix="/companies",
