@@ -10,20 +10,32 @@ class ResearchState(TypedDict, total=False):
     market: str
     period: str
 
-    # Results from four agents
+    # Agent results
     fundamental_result: Any
     technical_result: Any
     news_result: Any
     risk_result: Any
 
-    # Execution status of each agent
+    # Agent statuses
     fundamental_status: str
     technical_status: str
     news_status: str
     risk_status: str
 
-    # Errors from agents
-    errors: dict
+    # Agent errors
+    fundamental_error: str
+    technical_error: str
+    news_error: str
+    risk_error: str
 
-    # Consolidated output
+    # Agent attempt counters
+    fundamental_attempts: int
+    technical_attempts: int
+    news_attempts: int
+    risk_attempts: int
+
+    # Output validation
+    output_validation: dict
+
+    # Final consolidated result
     final_result: dict
