@@ -2,7 +2,7 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
-from services.fundamental_service import FundamentalAnalysisAgent
+from agents.fundamental_agent.fundamental_service import FundamentalAnalysisAgent
 
 router = APIRouter(
     prefix="/fundamental",

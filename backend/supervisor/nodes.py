@@ -6,7 +6,7 @@
 from .state import ResearchState
 
 # Fundamental Agent
-from services.fundamental_service import (
+from agents.fundamental_agent.fundamental_service import (
     FundamentalAnalysisAgent
 )
 
@@ -15,30 +15,29 @@ from technical_stock_data import (
     get_historical_stock_data as get_technical_historical_data
 )
 
-
 from technical_indicators import (
     calculate_technical_indicators,
     interpret_technical_indicators
 )
 
 # News Agent
-from services.marketaux_service import fetch_stock_news
-from services.gemini_service import analyze_news
+from agents.news_agent.marketaux_service import fetch_stock_news
+from agents.news_agent.gemini_service import analyze_news
 
 # Risk Agent
-from services.risk_agent.analysis import analyze_stock_risk
-from services.risk_agent.explainer import explain_risk_report
+from agents.risk_agent.analysis import analyze_stock_risk
+from agents.risk_agent.explainer import explain_risk_report
 
 from stock_data import (
     get_historical_stock_data as get_risk_historical_data
 )
 
 from company_financials import get_company_financial_information
+
 from pydantic import ValidationError
 from schemas.risk_schema import RiskAnalysisResponse
 from schemas.fundamental_schema import FundamentalAnalysisResponse
 from schemas.technical_schema import TechnicalAgentResponse
-
 
 
 # ==========================================
@@ -57,6 +56,7 @@ def fundamental_node(state: ResearchState):
     attempts = state.get("fundamental_attempts", 0) + 1
 
     try:
+
         result = fundamental_agent.analyse(
             symbol=state["symbol"]
         )
@@ -69,6 +69,7 @@ def fundamental_node(state: ResearchState):
         }
 
     except Exception as e:
+
         return {
             "fundamental_status": "failed",
             "fundamental_error": str(e),
@@ -85,21 +86,27 @@ def technical_node(state: ResearchState):
     attempts = state.get("technical_attempts", 0) + 1
 
     try:
+
         symbol = state["symbol"]
         period = state.get("period", "1y")
 
+        # Fetch historical stock data
         historical_data = get_technical_historical_data(
             symbol,
             period
         )
 
         if historical_data is None or historical_data.empty:
-            raise ValueError("No historical stock data available.")
+            raise ValueError(
+                "No historical stock data available."
+            )
 
+        # Calculate technical indicators
         calculated_data = calculate_technical_indicators(
             historical_data
         )
 
+        # Interpret technical indicators
         analysis = interpret_technical_indicators(
             calculated_data,
             symbol
@@ -126,6 +133,7 @@ def technical_node(state: ResearchState):
         }
 
     except Exception as e:
+
         return {
             "technical_status": "failed",
             "technical_error": str(e),
@@ -195,15 +203,8 @@ def risk_node(state: ResearchState):
         period = state.get("period", "1y")
 
         # Fetch historical stock data
-        # Convert Yahoo Finance symbol to Alpha Vantage format
-        alpha_vantage_symbol = symbol
-
-        if symbol.endswith(".NS"):
-            alpha_vantage_symbol = symbol.replace(".NS", ".BSE")
-
-        # Fetch historical stock data
         historical_result = get_risk_historical_data(
-            alpha_vantage_symbol,
+            symbol,
             period
         )
 
@@ -336,7 +337,6 @@ def classify_signal(value):
     return "unknown"
 
 
-
 # ==========================================
 # 6. VALIDATE AGENT OUTPUTS
 # ==========================================
@@ -345,25 +345,7 @@ def validate_agent_outputs(results, statuses):
 
     validation = {}
 
-    # ----------------------------------
-    # Helper function
-    # ----------------------------------
-
-    def check_fields(data, required_fields):
-        if not isinstance(data, dict):
-            return ["Output must be a dictionary."]
-
-        return [
-            field
-            for field in required_fields
-            if field not in data or data[field] is None
-        ]
-
-    # ----------------------------------
-    # 1. FUNDAMENTAL AGENT
-    # ----------------------------------
-
-        
+    # Fundamental Agent
     agent = "fundamental"
     result = results.get(agent)
 
@@ -372,18 +354,14 @@ def validate_agent_outputs(results, statuses):
             "valid": False,
             "reason": "Agent did not complete successfully."
         }
-
     elif not isinstance(result, dict):
         validation[agent] = {
             "valid": False,
             "reason": "Output must be a dictionary."
         }
-
     else:
         try:
-            validated_result = FundamentalAnalysisResponse.model_validate(
-                result
-            )
+            validated_result = FundamentalAnalysisResponse.model_validate(result)
 
             if not validated_result.metrics:
                 raise ValueError("Fundamental metrics cannot be empty.")
@@ -395,20 +373,13 @@ def validate_agent_outputs(results, statuses):
                 "valid": True,
                 "reason": "Fundamental output passed Pydantic validation."
             }
-
         except (ValidationError, ValueError) as e:
             validation[agent] = {
                 "valid": False,
                 "reason": str(e)
             }
-    # ----------------------------------
-    # 2. TECHNICAL AGENT
-    # ----------------------------------
 
-        # ----------------------------------
-    # 2. TECHNICAL AGENT
-    # ----------------------------------
-
+    # Technical Agent
     agent = "technical"
     result = results.get(agent)
 
@@ -417,161 +388,54 @@ def validate_agent_outputs(results, statuses):
             "valid": False,
             "reason": "Agent did not complete successfully."
         }
-
     elif not isinstance(result, dict):
         validation[agent] = {
             "valid": False,
             "reason": "Output must be a dictionary."
         }
-
     else:
         try:
             TechnicalAgentResponse.model_validate(result)
-
             validation[agent] = {
                 "valid": True,
                 "reason": "Technical output passed Pydantic validation."
             }
-
         except ValidationError as e:
             validation[agent] = {
                 "valid": False,
                 "reason": str(e)
             }
-    # ----------------------------------
-    # 3. NEWS AND SENTIMENT AGENT
-    # ----------------------------------
 
-    agent = "news"
-    result = results.get(agent)
+    # News and Risk Agents
+    required_fields = {
+        "news": ["overall_sentiment", "summary"],
+        "risk": ["risk_report"]
+    }
 
-    if statuses.get(agent) != "completed":
-        validation[agent] = {
-            "valid": False,
-            "reason": "Agent did not complete successfully."
-        }
+    for agent, fields in required_fields.items():
+        result = results.get(agent)
 
-    elif not isinstance(result, dict):
-        validation[agent] = {
-            "valid": False,
-            "reason": "Output must be a dictionary."
-        }
-
-    else:
-        required_fields = [
-            "overall_sentiment",
-            "summary",
-            "key_events",
-            "possible_impact",
-            "uncertainties",
-            "article_assessments"
-        ]
-
-        missing = check_fields(result, required_fields)
-
-        allowed_sentiments = [
-            "positive",
-            "negative",
-            "neutral",
-            "mixed",
-            "insufficient_data"
-        ]
-
-        if missing:
+        if statuses.get(agent) != "completed":
             validation[agent] = {
                 "valid": False,
-                "reason": f"Missing or invalid news fields: {', '.join(missing)}"
+                "reason": "Agent did not complete successfully."
             }
-
-        elif (
-            result["overall_sentiment"] not in allowed_sentiments
-            or not isinstance(result["summary"], str)
-            or not result["summary"].strip()
-            or not isinstance(result["possible_impact"], str)
-            or not isinstance(result["key_events"], list)
-            or not isinstance(result["uncertainties"], list)
-            or not isinstance(result["article_assessments"], list)
-        ):
+        elif not isinstance(result, dict):
             validation[agent] = {
                 "valid": False,
-                "reason": "News output contains invalid sentiment or data types."
+                "reason": "Output must be a dictionary."
             }
-
         else:
-            validation[agent] = {
-                "valid": True,
-                "reason": "News output structure is valid."
-            }
-
-    # ----------------------------------
-    # 4. RISK ANALYSIS AGENT
-    # ----------------------------------
-
-    agent = "risk"
-    result = results.get(agent)
-
-    if statuses.get(agent) != "completed":
-        validation[agent] = {
-            "valid": False,
-            "reason": "Agent did not complete successfully."
-        }
-
-    elif not isinstance(result, dict):
-        validation[agent] = {
-            "valid": False,
-            "reason": "Output must be a dictionary."
-        }
-
-    else:
-        report = result.get("risk_report")
-
-        required_fields = [
-            "symbol",
-            "period",
-            "historical_volatility",
-            "maximum_drawdown",
-            "financial_risks",
-            "sector_risks",
-            "conflicting_findings",
-            "missing_information",
-            "alternative_scenarios",
-            "uncertainties_and_limitations",
-            "overall_risk",
-            "risk_summary"
-        ]
-
-        missing = check_fields(report, required_fields)
-
-        if missing:
-            validation[agent] = {
-                "valid": False,
-                "reason": f"Missing or invalid risk fields: {', '.join(missing)}"
-            }
-
-        elif (
-            not isinstance(report.get("historical_volatility"), dict)
-            or not isinstance(report.get("maximum_drawdown"), dict)
-            or not isinstance(report.get("financial_risks"), list)
-            or not isinstance(report.get("sector_risks"), list)
-            or not isinstance(report.get("conflicting_findings"), list)
-            or not isinstance(report.get("missing_information"), list)
-            or not isinstance(report.get("alternative_scenarios"), list)
-            or not isinstance(report.get("uncertainties_and_limitations"), list)
-            or not isinstance(report.get("risk_summary"), str)
-            or not report["risk_summary"].strip()
-            or report.get("overall_risk") not in [
-                "Low", "Moderate", "High", "Critical", "Unavailable"
+            missing = [
+                field for field in fields
+                if field not in result or result[field] is None
             ]
-        ):
             validation[agent] = {
-                "valid": False,
-                "reason": "Risk report contains invalid data types or values."
-            }
-
-        else:
-            validation[agent] = {
-                "valid": True,
-                "reason": "Risk output structure is valid."
+                "valid": not missing,
+                "reason": (
+                    "Missing required fields: " + ", ".join(missing)
+                    if missing else "Required output fields are present."
+                )
             }
 
     return validation

@@ -2,8 +2,8 @@ from fastapi import APIRouter, HTTPException, Query
 import logging
 import re
 
-from services.marketaux_service import fetch_stock_news
-from services.gemini_service import analyze_news
+from agents.news_agent.marketaux_service import fetch_stock_news
+from agents.news_agent.gemini_service import analyze_news
 
 router = APIRouter(
     prefix="/api/news",
