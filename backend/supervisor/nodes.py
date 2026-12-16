@@ -34,7 +34,10 @@ from stock_data import (
 
 from company_financials import get_company_financial_information
 
+from pydantic import ValidationError
 from schemas.risk_schema import RiskAnalysisResponse
+from schemas.fundamental_schema import FundamentalAnalysisResponse
+from schemas.technical_schema import TechnicalAgentResponse
 
 
 # ==========================================
@@ -342,62 +345,97 @@ def validate_agent_outputs(results, statuses):
 
     validation = {}
 
+    # Fundamental Agent
+    agent = "fundamental"
+    result = results.get(agent)
+
+    if statuses.get(agent) != "completed":
+        validation[agent] = {
+            "valid": False,
+            "reason": "Agent did not complete successfully."
+        }
+    elif not isinstance(result, dict):
+        validation[agent] = {
+            "valid": False,
+            "reason": "Output must be a dictionary."
+        }
+    else:
+        try:
+            validated_result = FundamentalAnalysisResponse.model_validate(result)
+
+            if not validated_result.metrics:
+                raise ValueError("Fundamental metrics cannot be empty.")
+
+            if not validated_result.report.strip():
+                raise ValueError("Fundamental report cannot be empty.")
+
+            validation[agent] = {
+                "valid": True,
+                "reason": "Fundamental output passed Pydantic validation."
+            }
+        except (ValidationError, ValueError) as e:
+            validation[agent] = {
+                "valid": False,
+                "reason": str(e)
+            }
+
+    # Technical Agent
+    agent = "technical"
+    result = results.get(agent)
+
+    if statuses.get(agent) != "completed":
+        validation[agent] = {
+            "valid": False,
+            "reason": "Agent did not complete successfully."
+        }
+    elif not isinstance(result, dict):
+        validation[agent] = {
+            "valid": False,
+            "reason": "Output must be a dictionary."
+        }
+    else:
+        try:
+            TechnicalAgentResponse.model_validate(result)
+            validation[agent] = {
+                "valid": True,
+                "reason": "Technical output passed Pydantic validation."
+            }
+        except ValidationError as e:
+            validation[agent] = {
+                "valid": False,
+                "reason": str(e)
+            }
+
+    # News and Risk Agents
     required_fields = {
-        "fundamental": ["metrics", "report"],
-        "technical": ["technical_analysis"],
         "news": ["overall_sentiment", "summary"],
         "risk": ["risk_report"]
     }
 
     for agent, fields in required_fields.items():
-
         result = results.get(agent)
 
-        # Check agent execution status
         if statuses.get(agent) != "completed":
-
             validation[agent] = {
                 "valid": False,
                 "reason": "Agent did not complete successfully."
             }
-
-            continue
-
-        # Check result type
-        if not isinstance(result, dict):
-
+        elif not isinstance(result, dict):
             validation[agent] = {
                 "valid": False,
-                "reason": (
-                    "Agent output is missing or "
-                    "is not a dictionary."
-                )
+                "reason": "Output must be a dictionary."
             }
-
-            continue
-
-        # Check required fields
-        missing_fields = [
-            field
-            for field in fields
-            if field not in result or result[field] is None
-        ]
-
-        if missing_fields:
-
-            validation[agent] = {
-                "valid": False,
-                "reason": (
-                    "Missing required fields: "
-                    + ", ".join(missing_fields)
-                )
-            }
-
         else:
-
+            missing = [
+                field for field in fields
+                if field not in result or result[field] is None
+            ]
             validation[agent] = {
-                "valid": True,
-                "reason": "Required output fields are present."
+                "valid": not missing,
+                "reason": (
+                    "Missing required fields: " + ", ".join(missing)
+                    if missing else "Required output fields are present."
+                )
             }
 
     return validation

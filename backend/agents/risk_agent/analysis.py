@@ -514,7 +514,7 @@ def analyze_stock_risk(
             "This does not prove that financial risks are absent."
         )
 
-   
+
 
     # Determine overall risk
     overall_risk = determine_overall_risk(
