@@ -1,6 +1,5 @@
 
 import React, { useState } from 'react';
-
 import Registration from './registration/Registration';
 import Login from './Login/Login';
 import StockSearch from './stock-search/StockSearch';

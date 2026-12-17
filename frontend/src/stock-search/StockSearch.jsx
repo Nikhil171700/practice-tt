@@ -1,14 +1,15 @@
 
 
 
-
 // import React, { useState } from 'react';
 // import './StockSearch.css';
 
 // import HistoricalData from './HistoricalData';
 // import RiskAnalysis from './RiskAnalysis';
 // import TechnicalAnalysis from './TechnicalAnalysis';
-// import NewsAgent from './news-agent/NewsAgent';
+// // import NewsAgent from './news-agent/NewsAgent';
+// import NewsAgent from "../../news-agent/NewsAgent";
+// import FundamentalAnalysis from './FundamentalAnalysis';
 
 // function StockSearch() {
 //   const [query, setQuery] = useState('');
@@ -22,6 +23,7 @@
 //   const [showRiskAnalysis, setShowRiskAnalysis] = useState(false);
 //   const [showTechnicalAnalysis, setShowTechnicalAnalysis] = useState(false);
 //   const [showNewsAnalysis, setShowNewsAnalysis] = useState(false);
+//   const [showFundamentalAnalysis, setShowFundamentalAnalysis] = useState(false);
 
 //   // Historical data states
 //   const [historicalData, setHistoricalData] = useState([]);
@@ -69,6 +71,7 @@
 //     setShowRiskAnalysis(false);
 //     setShowTechnicalAnalysis(false);
 //     setShowNewsAnalysis(false);
+//     setShowFundamentalAnalysis(false);
 
 //     try {
 //       const response = await fetch(
@@ -125,6 +128,7 @@
 //     setShowRiskAnalysis(false);
 //     setShowTechnicalAnalysis(false);
 //     setShowNewsAnalysis(false);
+//     setShowFundamentalAnalysis(false);
 
 //     setHistoricalData([]);
 //     setHistoryError('');
@@ -137,7 +141,8 @@
 //     // Fetch historical data
 //     try {
 //       const response = await fetch(
-//         `http://127.0.0.1:8000/historical/${encodeURIComponent(yahooTicker)}?period=${period}`
+//         // `http://127.0.0.1:8000/historical/${encodeURIComponent(yahooTicker)}?period=${period}`
+//         `http://127.0.0.1:8000/historical/${encodeURIComponent(company.symbol)}?period=${period}`
 //       );
 
 //       const data = await response.json();
@@ -163,7 +168,8 @@
 //     // Fetch financial information
 //     try {
 //       const response = await fetch(
-//         `http://127.0.0.1:8000/financials/${encodeURIComponent(yahooTicker)}`
+//         // `http://127.0.0.1:8000/financials/${encodeURIComponent(yahooTicker)}`
+//          `http://127.0.0.1:8000/financials/${encodeURIComponent(company.symbol)}`
 //       );
 
 //       const data = await response.json();
@@ -196,7 +202,8 @@
 
 //     try {
 //       const response = await fetch(
-//         `http://127.0.0.1:8000/historical/${encodeURIComponent(selectedCompany.yahooTicker)}?period=${newPeriod}`
+//         // `http://127.0.0.1:8000/historical/${encodeURIComponent(selectedCompany.yahooTicker)}?period=${newPeriod}`
+//         `http://127.0.0.1:8000/historical/${encodeURIComponent(selectedCompany.symbol)}?period=${newPeriod}`
 //       );
 
 //       const data = await response.json();
@@ -221,6 +228,7 @@
 //   const handleOpenRiskAnalysis = () => {
 //     setShowTechnicalAnalysis(false);
 //     setShowNewsAnalysis(false);
+//     setShowFundamentalAnalysis(false);
 //     setShowRiskAnalysis(true);
 //   };
 
@@ -231,6 +239,7 @@
 //   const handleOpenTechnicalAnalysis = () => {
 //     setShowRiskAnalysis(false);
 //     setShowNewsAnalysis(false);
+//     setShowFundamentalAnalysis(false);
 //     setShowTechnicalAnalysis(true);
 //   };
 
@@ -241,6 +250,7 @@
 //   const handleOpenNewsAnalysis = () => {
 //     setShowRiskAnalysis(false);
 //     setShowTechnicalAnalysis(false);
+//     setShowFundamentalAnalysis(false);
 //     setShowNewsAnalysis(true);
 //   };
 
@@ -248,11 +258,24 @@
 //     setShowNewsAnalysis(false);
 //   };
 
+//   // Fundamental Analysis navigation
+//   const handleOpenFundamentalAnalysis = () => {
+//     setShowRiskAnalysis(false);
+//     setShowTechnicalAnalysis(false);
+//     setShowNewsAnalysis(false);
+//     setShowFundamentalAnalysis(true);
+//   };
+
+//   const handleFundamentalBack = () => {
+//     setShowFundamentalAnalysis(false);
+//   };
+
 //   const handleBack = () => {
 //     setSelectedCompany(null);
 //     setShowRiskAnalysis(false);
 //     setShowTechnicalAnalysis(false);
 //     setShowNewsAnalysis(false);
+//     setShowFundamentalAnalysis(false);
 //   };
 
 //   // Risk Analysis page
@@ -287,6 +310,16 @@
 //     );
 //   }
 
+//   // Fundamental Analysis page
+//   if (selectedCompany && showFundamentalAnalysis) {
+//     return (
+//       <FundamentalAnalysis
+//         company={selectedCompany}
+//         onBack={handleFundamentalBack}
+//       />
+//     );
+//   }
+
 //   // Company Details page
 //   if (selectedCompany) {
 //     return (
@@ -304,6 +337,7 @@
 //         onRiskAnalysis={handleOpenRiskAnalysis}
 //         onTechnicalAnalysis={handleOpenTechnicalAnalysis}
 //         onNewsAnalysis={handleOpenNewsAnalysis}
+//         onFundamentalAnalysis={handleOpenFundamentalAnalysis}
 //       />
 //     );
 //   }
@@ -376,21 +410,15 @@
 
 // export default StockSearch;
 
-
-
-
-
-
-
 import React, { useState } from 'react';
 import './StockSearch.css';
 
 import HistoricalData from './HistoricalData';
 import RiskAnalysis from './RiskAnalysis';
 import TechnicalAnalysis from './TechnicalAnalysis';
-// import NewsAgent from './news-agent/NewsAgent';
 import NewsAgent from "../../news-agent/NewsAgent";
 import FundamentalAnalysis from './FundamentalAnalysis';
+import SupervisorResearch from "../supervisor-agent/SupervisorResearch";
 
 function StockSearch() {
   const [query, setQuery] = useState('');
@@ -405,6 +433,7 @@ function StockSearch() {
   const [showTechnicalAnalysis, setShowTechnicalAnalysis] = useState(false);
   const [showNewsAnalysis, setShowNewsAnalysis] = useState(false);
   const [showFundamentalAnalysis, setShowFundamentalAnalysis] = useState(false);
+  const [showSupervisorResearch, setShowSupervisorResearch] = useState(false);
 
   // Historical data states
   const [historicalData, setHistoricalData] = useState([]);
@@ -453,6 +482,7 @@ function StockSearch() {
     setShowTechnicalAnalysis(false);
     setShowNewsAnalysis(false);
     setShowFundamentalAnalysis(false);
+    setShowSupervisorResearch(false);
 
     try {
       const response = await fetch(
@@ -510,6 +540,7 @@ function StockSearch() {
     setShowTechnicalAnalysis(false);
     setShowNewsAnalysis(false);
     setShowFundamentalAnalysis(false);
+    setShowSupervisorResearch(false);
 
     setHistoricalData([]);
     setHistoryError('');
@@ -522,7 +553,6 @@ function StockSearch() {
     // Fetch historical data
     try {
       const response = await fetch(
-        // `http://127.0.0.1:8000/historical/${encodeURIComponent(yahooTicker)}?period=${period}`
         `http://127.0.0.1:8000/historical/${encodeURIComponent(company.symbol)}?period=${period}`
       );
 
@@ -549,8 +579,7 @@ function StockSearch() {
     // Fetch financial information
     try {
       const response = await fetch(
-        // `http://127.0.0.1:8000/financials/${encodeURIComponent(yahooTicker)}`
-         `http://127.0.0.1:8000/financials/${encodeURIComponent(company.symbol)}`
+        `http://127.0.0.1:8000/financials/${encodeURIComponent(company.symbol)}`
       );
 
       const data = await response.json();
@@ -583,7 +612,6 @@ function StockSearch() {
 
     try {
       const response = await fetch(
-        // `http://127.0.0.1:8000/historical/${encodeURIComponent(selectedCompany.yahooTicker)}?period=${newPeriod}`
         `http://127.0.0.1:8000/historical/${encodeURIComponent(selectedCompany.symbol)}?period=${newPeriod}`
       );
 
@@ -610,6 +638,7 @@ function StockSearch() {
     setShowTechnicalAnalysis(false);
     setShowNewsAnalysis(false);
     setShowFundamentalAnalysis(false);
+    setShowSupervisorResearch(false);
     setShowRiskAnalysis(true);
   };
 
@@ -621,6 +650,7 @@ function StockSearch() {
     setShowRiskAnalysis(false);
     setShowNewsAnalysis(false);
     setShowFundamentalAnalysis(false);
+    setShowSupervisorResearch(false);
     setShowTechnicalAnalysis(true);
   };
 
@@ -632,6 +662,7 @@ function StockSearch() {
     setShowRiskAnalysis(false);
     setShowTechnicalAnalysis(false);
     setShowFundamentalAnalysis(false);
+    setShowSupervisorResearch(false);
     setShowNewsAnalysis(true);
   };
 
@@ -644,11 +675,25 @@ function StockSearch() {
     setShowRiskAnalysis(false);
     setShowTechnicalAnalysis(false);
     setShowNewsAnalysis(false);
+    setShowSupervisorResearch(false);
     setShowFundamentalAnalysis(true);
   };
 
   const handleFundamentalBack = () => {
     setShowFundamentalAnalysis(false);
+  };
+
+  // Supervisor Research navigation
+  const handleOpenSupervisorResearch = () => {
+    setShowRiskAnalysis(false);
+    setShowTechnicalAnalysis(false);
+    setShowNewsAnalysis(false);
+    setShowFundamentalAnalysis(false);
+    setShowSupervisorResearch(true);
+  };
+
+  const handleSupervisorBack = () => {
+    setShowSupervisorResearch(false);
   };
 
   const handleBack = () => {
@@ -657,6 +702,7 @@ function StockSearch() {
     setShowTechnicalAnalysis(false);
     setShowNewsAnalysis(false);
     setShowFundamentalAnalysis(false);
+    setShowSupervisorResearch(false);
   };
 
   // Risk Analysis page
@@ -701,6 +747,16 @@ function StockSearch() {
     );
   }
 
+  // Supervisor Research page
+  if (selectedCompany && showSupervisorResearch) {
+    return (
+      <SupervisorResearch
+        company={selectedCompany}
+        onBack={handleSupervisorBack}
+      />
+    );
+  }
+
   // Company Details page
   if (selectedCompany) {
     return (
@@ -719,6 +775,7 @@ function StockSearch() {
         onTechnicalAnalysis={handleOpenTechnicalAnalysis}
         onNewsAnalysis={handleOpenNewsAnalysis}
         onFundamentalAnalysis={handleOpenFundamentalAnalysis}
+        onSupervisorResearch={handleOpenSupervisorResearch}
       />
     );
   }

@@ -2,7 +2,14 @@
 # ==========================================
 # IMPORTS
 # ==========================================
-
+from pydantic import ValidationError
+from supervisor.error_handling import (
+    AgentExecutionTracker,
+    AgentStatus,
+    generate_execution_report
+)
+from schemas.fundamental_schema import FundamentalAnalysisResponse
+from schemas.technical_schema import TechnicalAgentResponse
 from .state import ResearchState
 
 # Fundamental Agent
@@ -35,7 +42,6 @@ from stock_data import (
 from company_financials import get_company_financial_information
 
 from schemas.risk_schema import RiskAnalysisResponse
-
 
 # ==========================================
 # INITIALIZE FUNDAMENTAL AGENT
@@ -413,6 +419,13 @@ def supervisor_node(state: ResearchState):
     # Collect all agent results
     # ----------------------------------
 
+    attempts = {
+        "fundamental": state.get("fundamental_attempts", 0),
+        "technical": state.get("technical_attempts", 0),
+        "news": state.get("news_attempts", 0),
+        "risk": state.get("risk_attempts", 0)
+    }
+
     results = {
         "fundamental": state.get("fundamental_result"),
         "technical": state.get("technical_result"),
@@ -425,18 +438,10 @@ def supervisor_node(state: ResearchState):
     # ----------------------------------
 
     statuses = {
-        "fundamental": state.get(
-            "fundamental_status", "not_started"
-        ),
-        "technical": state.get(
-            "technical_status", "not_started"
-        ),
-        "news": state.get(
-            "news_status", "not_started"
-        ),
-        "risk": state.get(
-            "risk_status", "not_started"
-        )
+        "fundamental": state.get("fundamental_status", "not_started"),
+        "technical": state.get("technical_status", "not_started"),
+        "news": state.get("news_status", "not_started"),
+        "risk": state.get("risk_status", "not_started")
     }
 
     # ----------------------------------
@@ -448,17 +453,6 @@ def supervisor_node(state: ResearchState):
         "technical": state.get("technical_error"),
         "news": state.get("news_error"),
         "risk": state.get("risk_error")
-    }
-
-    # ----------------------------------
-    # Collect retry attempts
-    # ----------------------------------
-
-    attempts = {
-        "fundamental": state.get("fundamental_attempts", 0),
-        "technical": state.get("technical_attempts", 0),
-        "news": state.get("news_attempts", 0),
-        "risk": state.get("risk_attempts", 0)
     }
 
     # ----------------------------------
@@ -529,7 +523,7 @@ def supervisor_node(state: ResearchState):
     )
 
     # ----------------------------------
-    # Detect conflicts
+    # Detect technical and news conflicts
     # ----------------------------------
 
     conflicts = []
@@ -584,6 +578,42 @@ def supervisor_node(state: ResearchState):
         overall_status = "partial"
 
     # ----------------------------------
+    # MEMBER 3: EXECUTION MONITORING
+    # ----------------------------------
+
+    tracker = AgentExecutionTracker()
+
+    tracker.initialize([
+        "fundamental",
+        "technical",
+        "news",
+        "risk"
+    ])
+
+    for agent_name in ["fundamental", "technical", "news", "risk"]:
+
+        status = statuses[agent_name]
+
+        tracker.update(
+            agent_name=agent_name,
+            status=(
+                AgentStatus.COMPLETED
+                if status == "completed"
+                else AgentStatus.FAILED
+                if status == "failed"
+                else AgentStatus.PENDING
+            ),
+            data=results.get(agent_name),
+            error=errors.get(agent_name),
+            retry_count=max(0, attempts[agent_name] - 1)
+        )
+
+    execution_report = generate_execution_report(
+        tracker,
+        results
+    )
+
+    # ----------------------------------
     # Build final consolidated result
     # ----------------------------------
 
@@ -602,6 +632,11 @@ def supervisor_node(state: ResearchState):
 
         "agent_attempts": attempts,
 
+        "execution_report": execution_report,
+        "agent_execution_status": execution_report["agent_execution_status"],
+        "conflict_analysis": execution_report["conflict_analysis"],
+        "missing_information": execution_report["missing_information"],
+
         "output_validation": output_validation,
 
         "technical_signals": technical_signals,
@@ -609,9 +644,7 @@ def supervisor_node(state: ResearchState):
 
         "cross_agent_conflicts": conflicts,
 
-        "risk_agent_conflicting_findings": (
-            existing_risk_findings
-        ),
+        "risk_agent_conflicting_findings": existing_risk_findings,
 
         "overall_status": overall_status
     }
@@ -619,3 +652,232 @@ def supervisor_node(state: ResearchState):
     return {
         "final_result": final_result
     }
+
+# ==========================================
+# 6. VALIDATE AGENT OUTPUTS
+# ==========================================
+
+def validate_agent_outputs(results, statuses):
+
+    validation = {}
+
+    # ----------------------------------
+    # FUNDAMENTAL AGENT VALIDATION
+    # ----------------------------------
+
+    fundamental_result = results.get("fundamental")
+
+    if statuses.get("fundamental") != "completed":
+
+        validation["fundamental"] = {
+            "valid": False,
+            "reason": "Agent did not complete successfully."
+        }
+
+    else:
+        try:
+
+            validated = FundamentalAnalysisResponse.model_validate(
+                fundamental_result
+            )
+
+            if not validated.metrics:
+                raise ValueError("Fundamental metrics are empty.")
+
+            if not validated.report.strip():
+                raise ValueError("Fundamental report is empty.")
+
+            validation["fundamental"] = {
+                "valid": True,
+                "reason": "Fundamental output passed Pydantic validation."
+            }
+
+        except (ValidationError, ValueError, TypeError) as e:
+
+            validation["fundamental"] = {
+                "valid": False,
+                "reason": str(e)
+            }
+
+    # ----------------------------------
+    # TECHNICAL AGENT VALIDATION
+    # ----------------------------------
+
+    technical_result = results.get("technical")
+
+    if statuses.get("technical") != "completed":
+
+        validation["technical"] = {
+            "valid": False,
+            "reason": "Agent did not complete successfully."
+        }
+
+    else:
+        try:
+
+            TechnicalAgentResponse.model_validate(
+                technical_result
+            )
+
+            validation["technical"] = {
+                "valid": True,
+                "reason": "Technical output passed Pydantic validation."
+            }
+
+        except (ValidationError, ValueError, TypeError) as e:
+
+            validation["technical"] = {
+                "valid": False,
+                "reason": str(e)
+            }
+
+    # ----------------------------------
+    # NEWS AGENT VALIDATION
+    # ----------------------------------
+
+    news_result = results.get("news")
+
+    if statuses.get("news") != "completed":
+
+        validation["news"] = {
+            "valid": False,
+            "reason": "Agent did not complete successfully."
+        }
+
+    else:
+
+        required_fields = [
+            "overall_sentiment",
+            "summary",
+            "key_events",
+            "possible_impact",
+            "uncertainties",
+            "article_assessments"
+        ]
+
+        if not isinstance(news_result, dict):
+
+            validation["news"] = {
+                "valid": False,
+                "reason": "News output is not a dictionary."
+            }
+
+        else:
+
+            missing_fields = [
+                field
+                for field in required_fields
+                if field not in news_result
+                or news_result[field] is None
+            ]
+
+            allowed_sentiments = [
+                "positive",
+                "negative",
+                "neutral",
+                "mixed",
+                "insufficient_data"
+            ]
+
+            sentiment = news_result.get("overall_sentiment")
+
+            if missing_fields:
+
+                validation["news"] = {
+                    "valid": False,
+                    "reason": (
+                        "Missing required fields: "
+                        + ", ".join(missing_fields)
+                    )
+                }
+
+            elif not isinstance(sentiment, str) or sentiment.lower() not in allowed_sentiments:
+
+                validation["news"] = {
+                    "valid": False,
+                    "reason": "Invalid news sentiment value."
+                }
+
+            elif not isinstance(news_result["summary"], str):
+
+                validation["news"] = {
+                    "valid": False,
+                    "reason": "News summary must be a string."
+                }
+
+            elif not isinstance(news_result["key_events"], list):
+
+                validation["news"] = {
+                    "valid": False,
+                    "reason": "News key_events must be a list."
+                }
+
+            elif not isinstance(news_result["possible_impact"], (str, list, dict)):
+
+                validation["news"] = {
+                    "valid": False,
+                    "reason": "Invalid possible_impact format."
+                }
+
+            elif not isinstance(news_result["uncertainties"], (str, list)):
+
+                validation["news"] = {
+                    "valid": False,
+                    "reason": "Invalid uncertainties format."
+                }
+
+            elif not isinstance(news_result["article_assessments"], list):
+
+                validation["news"] = {
+                    "valid": False,
+                    "reason": "Article assessments must be a list."
+                }
+
+            else:
+
+                validation["news"] = {
+                    "valid": True,
+                    "reason": "News output passed validation."
+                }
+
+    # ----------------------------------
+    # RISK AGENT VALIDATION
+    # ----------------------------------
+
+    risk_result = results.get("risk")
+
+    if statuses.get("risk") != "completed":
+
+        validation["risk"] = {
+            "valid": False,
+            "reason": "Agent did not complete successfully."
+        }
+
+    else:
+        try:
+
+            if not isinstance(risk_result, dict):
+                raise ValueError("Risk output is not a dictionary.")
+
+            risk_report = risk_result.get("risk_report")
+
+            RiskAnalysisResponse.model_validate(
+                risk_report
+            )
+
+            validation["risk"] = {
+                "valid": True,
+                "reason": "Risk output passed Pydantic validation."
+            }
+
+        except (ValidationError, ValueError, TypeError) as e:
+
+            validation["risk"] = {
+                "valid": False,
+                "reason": str(e)
+            }
+
+    return validation
+# ----------------------------------
+# MEMBER 3: EXECUTION MONITORING
+# ----------------------------------
