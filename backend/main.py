@@ -27,6 +27,7 @@ from routers.company import router as company_router
 from dotenv import load_dotenv
 from routers.news import router as news_router
 from routers.research import router as research_router
+from routers.report_generator import router as report_router
 
 load_dotenv()
 # PASSWORD HASHING
@@ -79,6 +80,7 @@ app.include_router(technical_router)
 app.include_router(news_router)
 app.include_router(fundamental_router)
 app.include_router(research_router)
+app.include_router(report_router)
 # HOME API
 
 @app.get("/")
