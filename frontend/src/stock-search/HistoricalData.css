@@ -612,3 +612,453 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================
+   INTERACTIVE STOCK CHARTS
+========================================== */
+
+.interactive-charts-section {
+  margin: 30px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.charts-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.charts-heading h2 {
+  color: #ffffff;
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.charts-heading p {
+  color: #9eacc2;
+  font-size: 14px;
+}
+
+.chart-period-label {
+  background: #142c50;
+  border: 1px solid #2869ad;
+  color: #65b4ff;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-weight: 600;
+}
+
+.stock-chart-card {
+  background: #101c31;
+  border: 1px solid #293d5d;
+  border-radius: 15px;
+  padding: 22px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+  min-width: 0;
+}
+
+.stock-chart-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.stock-chart-heading h3 {
+  color: #ffffff;
+  font-size: 19px;
+  margin-bottom: 7px;
+}
+
+.stock-chart-heading p {
+  color: #9eacc2;
+  font-size: 13px;
+}
+
+.stock-chart-container {
+  width: 100%;
+  min-width: 0;
+}
+
+.stock-chart-tooltip {
+  background: #071426;
+  border: 1px solid #367ec7;
+  border-radius: 9px;
+  padding: 12px 15px;
+  color: #ffffff;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.35);
+}
+
+.stock-chart-tooltip p {
+  margin: 5px 0;
+  font-size: 13px;
+}
+
+.stock-chart-tooltip .tooltip-date {
+  color: #70baff;
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+
+.tooltip-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 7px;
+}
+
+.chart-no-data {
+  color: #aab7ca;
+  padding: 25px 0;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .stock-chart-card {
+    padding: 12px;
+  }
+
+  .charts-heading h2 {
+    font-size: 21px;
+  }
+
+  .stock-chart-heading h3 {
+    font-size: 16px;
+  }
+
+  .stock-chart-container {
+    overflow: hidden;
+  }
+}
+
+.combined-stock-chart {
+  background: #101c31;
+  border: 1px solid #293d5d;
+  border-radius: 15px;
+  padding: 20px;
+  margin: 25px 0;
+  min-width: 0;
+}
+
+.combined-chart-heading h3 {
+  color: #ffffff;
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+
+.combined-chart-heading p {
+  color: #9eacc2;
+  font-size: 13px;
+}
+
+.combined-chart-legend {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.legend-candle {
+  color: #16c784;
+}
+
+.legend-close {
+  color: #38a5ff;
+}
+
+.legend-sma {
+  color: #f5a623;
+}
+
+.legend-ema {
+  color: #b58aff;
+}
+
+.legend-volume {
+  color: #16c784;
+}
+
+.combined-chart-container {
+  width: 100%;
+  height: 520px;
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .combined-stock-chart {
+    padding: 12px;
+  }
+
+  .combined-chart-container {
+    height: 420px;
+  }
+
+  .combined-chart-legend {
+    gap: 10px;
+  }
+}
+
+
+.combined-stock-chart {
+  width: 100%;
+  height: 480px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 15px;
+  font-size: 12px;
+  color: #aab7ca;
+}
+
+.chart-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.chart-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.legend-green {
+  background: #22c55e;
+}
+
+.legend-red {
+  background: #ef4444;
+}
+
+.legend-blue {
+  background: #2693ff;
+}
+
+.legend-orange {
+  background: #f5a623;
+}
+
+.legend-purple {
+  background: #b58aff;
+}
+
+@media (max-width: 600px) {
+  .combined-stock-chart {
+    height: 400px;
+  }
+
+  .chart-legend {
+    gap: 10px;
+  }
+}
+
+.stock-chart-card {
+  background: #111827;
+  border: 1px solid #263449;
+  border-radius: 14px;
+  padding: 20px;
+  margin: 20px 0;
+  color: #e5e7eb;
+}
+
+.stock-chart-heading {
+  margin-bottom: 18px;
+}
+
+.stock-chart-heading h3 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  color: #f8fafc;
+}
+
+.stock-chart-heading p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.stock-chart-layout {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.combined-stock-chart {
+  flex: 1;
+  min-width: 0;
+  height: 500px;
+}
+
+.chart-indicator-panel {
+  width: 155px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-left: 1px solid #334155;
+  padding-left: 14px;
+}
+
+.chart-indicator-panel h4 {
+  margin: 4px 0 8px;
+  font-size: 14px;
+  color: #cbd5e1;
+}
+
+.indicator-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  justify-content: space-between;
+  background: #1e293b;
+  color: #94a3b8;
+  border: 1px solid #334155;
+  padding: 10px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: 0.2s;
+}
+
+.indicator-button:hover {
+  background: #29384e;
+  color: white;
+}
+
+.indicator-button.active {
+  color: #f8fafc;
+  border-color: #64748b;
+  background: #29384e;
+}
+
+.indicator-button span:last-child {
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.indicator-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ema-dot { background: #c084fc; }
+.sma-dot { background: #fbbf24; }
+.close-dot { background: #38bdf8; }
+.volume-dot { background: #22c55e; }
+
+.ema-active { border-color: #c084fc !important; }
+.sma-active { border-color: #fbbf24 !important; }
+.close-active { border-color: #38bdf8 !important; }
+.volume-active { border-color: #22c55e !important; }
+
+.indicator-note {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #64748b;
+  margin-top: 8px;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 15px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.chart-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.legend-green { background: #22c55e; }
+.legend-red { background: #ef4444; }
+.legend-blue { background: #38bdf8; }
+.legend-orange { background: #fbbf24; }
+.legend-purple { background: #c084fc; }
+
+@media (max-width: 750px) {
+  .stock-chart-layout {
+    flex-direction: column;
+  }
+
+  .chart-indicator-panel {
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid #334155;
+    padding: 14px 0 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .chart-indicator-panel h4 {
+    width: 100%;
+  }
+
+  .indicator-button {
+    width: auto;
+    min-width: 110px;
+  }
+
+  .combined-stock-chart {
+    height: 430px;
+  }
+}
+
+/* ==========================================
+   LATEST AVAILABLE STOCK PRICE
+========================================== */
+
+.current-price-section {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 15px;
+  padding: 16px 22px;
+  background: rgba(35, 190, 130, 0.08);
+  border: 1px solid rgba(35, 190, 130, 0.25);
+  border-radius: 12px;
+}
+
+.current-price-label {
+  color: #aab7ca;
+  font-size: 13px;
+}
+
+.current-stock-price {
+  color: #28c995;
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.current-price-date {
+  color: #aab7ca;
+  font-size: 12px;
+}

@@ -10,17 +10,24 @@ from dotenv import load_dotenv
 import os
 env_path = Path(__file__).resolve().parent / ".env"
 load_dotenv(dotenv_path=env_path, override=True)
-
+from auth import create_access_token
 print("Alpha Vantage key loaded:", bool(os.getenv("ALPHA_VANTAGE_API_KEY")))
 from stock_data import get_historical_stock_data
 from company_financials import get_company_financial_information
-
+from routers.watchlist import router as watchlist_router
 from pwdlib import PasswordHash
 from sqlalchemy.orm import Session
 
-from database import get_db
-from models import User
+from database import get_db, Base, engine
 
+from models import (
+    User,
+    ResearchTask,
+    AgentResult,
+    SourceDocument,
+    ResearchReport,
+    SavedStock
+)
 # Import Company Search Router
 from routers.company import router as company_router
 
@@ -57,6 +64,10 @@ app = FastAPI(
     description="Backend API for AI-powered multi-agent stock market analysis and research",
     version="1.0.0"
 )
+# CREATE DATABASE TABLES
+Base.metadata.create_all(bind=engine)
+
+print("Database tables created successfully!")
 
 # CORS CONFIGURATION
 
@@ -81,6 +92,7 @@ app.include_router(news_router)
 app.include_router(fundamental_router)
 app.include_router(research_router)
 app.include_router(report_router)
+app.include_router(watchlist_router)
 # HOME API
 
 @app.get("/")
@@ -286,8 +298,15 @@ def login_user(
             detail="Invalid email or password."
         )
 
+    access_token = create_access_token(
+        data={"sub": str(existing_user.id)}
+    )
+
     return {
         "message": "Login successful!",
+        "access_token": access_token,
+        "token_type": "bearer",
+        "user_id": existing_user.id,
         "username": existing_user.username,
         "email": existing_user.email
     }

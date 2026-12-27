@@ -169,3 +169,157 @@
     text-align: left;
   }
 }
+
+/* Watchlist star integration */
+
+.stock-result-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.watchlist-star {
+  background: transparent;
+  border: none;
+  font-size: 30px;
+  cursor: pointer;
+  color: #999;
+  padding: 5px 10px;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.watchlist-star:hover {
+  transform: scale(1.15);
+  color: #e5a000;
+}
+
+.watchlist-star.saved {
+  color: #e5a000;
+}
+
+.watchlist-star:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.watchlist-message {
+  margin: 12px 0;
+  font-weight: 600;
+  color: #16a34a;
+}
+
+/* COLLAPSIBLE WATCHLIST */
+
+.my-watchlist-section {
+  width: 100%;
+  margin-bottom: 25px;
+}
+
+.watchlist-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 22px;
+  background: #111d30;
+  color: white;
+  border: 1px solid #34445e;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.watchlist-toggle:hover {
+  background: #1a2a42;
+}
+
+.watchlist-content {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.watchlist-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: #1d2b42;
+  border: 1px solid #34445e;
+  border-radius: 10px;
+  color: white;
+}
+
+.watchlist-card h3 {
+  margin: 0 0 6px;
+  color: white;
+}
+
+.watchlist-card p {
+  margin: 0;
+  color: #a9b9d0;
+  font-size: 13px;
+}
+
+.watchlist-remove {
+  background: transparent;
+  border: none;
+  color: #f5b400;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.watchlist-remove:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.empty-watchlist {
+  color: #a9b9d0;
+  padding: 12px;
+}
+
+.watchlist-message {
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+/* SEARCH RESULT STAR */
+
+.stock-result-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.watchlist-star {
+  background: transparent;
+  border: none;
+  font-size: 30px;
+  cursor: pointer;
+  color: #999;
+  padding: 5px 10px;
+}
+
+.watchlist-star.saved {
+  color: #f5b400;
+}
+
+.watchlist-star:hover {
+  transform: scale(1.15);
+}
+
+.watchlist-star:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .watchlist-content {
+    grid-template-columns: 1fr;
+  }
+}
