@@ -411,7 +411,7 @@ export default function SupervisorResearch({
       company_name:
         company?.name || company?.company_name || "",
       symbol:
-        company?.symbol || company?.yahooTicker || "",
+        company?.yahooTicker || company?.symbol || "",
       market,
       period,
     };

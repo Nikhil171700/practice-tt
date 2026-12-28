@@ -452,6 +452,7 @@ import NewsAgent from '../../news-agent/NewsAgent';
 import FundamentalAnalysis from './FundamentalAnalysis';
 import SupervisorResearch from '../supervisor-agent/SupervisorResearch';
 
+import ResearchHistory from './ResearchHistory';
 const API_BASE_URL = 'http://127.0.0.1:8000';
 
 function StockSearch() {
@@ -814,7 +815,9 @@ console.log("SELECTED PERIOD:", period);
     // Load financial information
     try {
       const response = await fetch(
-        `${API_BASE_URL}/financials/${encodeURIComponent(company.symbol)}`
+        // `${API_BASE_URL}/financials/${encodeURIComponent(company.yahooTicker)}`
+  `${API_BASE_URL}/financials/${encodeURIComponent(yahooTicker)}`
+
       );
 
       const data = await response.json();
@@ -1056,6 +1059,7 @@ console.log("SELECTED PERIOD:", period);
 
   return (
     <div className="stock-search-container">
+        <ResearchHistory />
 
       {/* MY WATCHLIST */}
 

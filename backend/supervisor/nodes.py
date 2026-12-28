@@ -54,6 +54,38 @@ fundamental_agent = FundamentalAnalysisAgent()
 # 1. FUNDAMENTAL AGENT NODE
 # ==========================================
 
+# ==========================================
+# YAHOO FINANCE TICKER CONVERSION
+# ==========================================
+
+def get_agent_ticker(symbol, market):
+
+    if not symbol:
+        return symbol
+
+    symbol = symbol.strip().upper()
+    market = (market or "").strip().lower()
+
+    # USA ticker handling remains unchanged.
+    if market == "us":
+        return symbol
+
+    # Indian ticker handling.
+    if market == "india":
+
+        if symbol.endswith(".NS"):
+            return symbol
+
+        if symbol.endswith(".BSE"):
+            return symbol[:-4] + ".NS"
+
+        if symbol.endswith(".BO"):
+            return symbol[:-3] + ".NS"
+
+        return symbol + ".NS"
+
+    return symbol
+
 def fundamental_node(state: ResearchState):
 
     attempts = state.get("fundamental_attempts", 0) + 1

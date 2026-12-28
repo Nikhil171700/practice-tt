@@ -17,7 +17,7 @@ from company_financials import get_company_financial_information
 from routers.watchlist import router as watchlist_router
 from pwdlib import PasswordHash
 from sqlalchemy.orm import Session
-
+from routers import research_history
 from database import get_db, Base, engine
 
 from models import (
@@ -93,6 +93,10 @@ app.include_router(fundamental_router)
 app.include_router(research_router)
 app.include_router(report_router)
 app.include_router(watchlist_router)
+app.include_router(
+    research_history.router,
+    prefix="/api"
+)
 # HOME API
 
 @app.get("/")
