@@ -1,5 +1,5 @@
-const API_BASE_URL = "http://127.0.0.1:8000";
-
+// const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL = "https://stock-market-zone-backend.onrender.com";
 export const analyzeFundamental = async (company) => {
   if (!company?.yahooTicker) {
     throw new Error("Company stock symbol is missing.");

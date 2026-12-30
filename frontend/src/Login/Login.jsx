@@ -20,7 +20,8 @@ export default function Login({ onLoginSuccess }) {
       setLoading(true);
 
       const response = await fetch(
-        "http://127.0.0.1:8000/login",
+        // "http://127.0.0.1:8000/login",
+         "https://stock-market-zone-backend.onrender.com/login",
         {
           method: "POST",
 

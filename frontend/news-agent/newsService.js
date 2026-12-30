@@ -1,5 +1,5 @@
-const API_BASE_URL = 'http://127.0.0.1:8000';
-
+// const API_BASE_URL = 'http://127.0.0.1:8000';
+const API_BASE_URL = 'https://stock-market-zone-backend.onrender.com';
 export async function getStockNews(symbol, market) {
   const response = await fetch(
     `${API_BASE_URL}/api/news/${encodeURIComponent(symbol)}?market=${encodeURIComponent(market)}`

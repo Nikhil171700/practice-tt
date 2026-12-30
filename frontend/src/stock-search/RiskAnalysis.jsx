@@ -18,7 +18,8 @@ function RiskAnalysis({ company, period, onBack }) {
     try {
 
       const response = await fetch(
-        'http://127.0.0.1:8000/risk/analyze',
+        // 'http://127.0.0.1:8000/risk/analyze',
+        'https://stock-market-zone-backend.onrender.com/risk/analyze',
         {
           method: 'POST',
 

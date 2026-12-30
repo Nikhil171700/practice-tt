@@ -38,7 +38,8 @@ export default function Registration({ onRegistrationSuccess }) {
       setLoading(true);
 
       const response = await fetch(
-        "http://127.0.0.1:8000/register",
+        // "http://127.0.0.1:8000/register",
+        "https://stock-market-zone-backend.onrender.com/register",
         {
           method: "POST",
           headers: {
