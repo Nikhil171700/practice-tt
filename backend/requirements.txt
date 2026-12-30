@@ -11,7 +11,7 @@ langgraph
 groq
 pandas
 numpy
-yfinance
+yfinance==1.8.0
 requests
 httpx
 reportlab
