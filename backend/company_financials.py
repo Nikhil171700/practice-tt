@@ -115,7 +115,10 @@ def get_yahoo_company_profile(ticker: str):
 
         stock = yf.Ticker(yahoo_ticker)
         result = stock.info
-
+        print("YAHOO TICKER:", yahoo_ticker)
+        print("YAHOO COMPANY:", result.get("longName"))
+        print("YAHOO SECTOR:", result.get("sector"))
+        print("YAHOO KEYS:", list(result.keys())[:30])
         if not result:
             raise ValueError("Yahoo Finance returned no company profile.")
 
