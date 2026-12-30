@@ -17,6 +17,7 @@
     "@fortawesome/react-fontawesome": "^3.5.0",
     "apexcharts": "^8.10.2",
     "apexstock": "^0.7.2",
+    "lightweight-charts": "^5.4.0",
     "react": "^19.2.8",
     "react-apexstock": "^0.2.3",
     "react-dom": "^19.2.8",
