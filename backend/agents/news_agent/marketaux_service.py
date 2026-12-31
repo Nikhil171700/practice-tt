@@ -58,6 +58,10 @@ async def fetch_stock_news(symbol: str, country: str, limit: int = 10):
             )
 
         result = response.json()
+        logger.info("MARKETAUX REQUEST SYMBOL: %s", symbol)
+        logger.info("MARKETAUX COUNTRY FILTER: %s", country)
+        logger.info("MARKETAUX RESPONSE META: %s", result.get("meta"))
+        logger.info("MARKETAUX ARTICLES RETURNED: %s", len(result.get("data", [])))
 
         articles = result.get("data", [])
 
