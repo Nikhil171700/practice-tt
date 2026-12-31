@@ -25,11 +25,20 @@ def generate_risk_report(request: RiskAnalysisRequest):
     try:
         # Step 1: Normalize stock symbol
         symbol = request.symbol.strip().upper()
+        print("STANDALONE RISK REQUEST SYMBOL:", symbol)
+        print("STANDALONE RISK REQUEST PERIOD:", request.period)
 
         # Step 2: Fetch historical stock data
         historical_result = get_historical_stock_data(
             symbol,
             request.period
+        )
+        print("RISK HISTORICAL TICKER:", historical_result.get("ticker"))
+        print("RISK HISTORICAL RECORDS:", len(historical_result["data"]))
+        print("RISK HISTORICAL COLUMNS:", historical_result["data"].columns.tolist())
+        print(
+    "RISK VALID CLOSE PRICES:",
+    historical_result["data"]["Close"].notna().sum()
         )
 
         if not historical_result or historical_result.get("data") is None:
