@@ -41,11 +41,16 @@ async def get_stock_news(
     country = MARKET_COUNTRIES[market]
 
     try:
+        news_symbol = symbol
+
+        if market == "india" and news_symbol.endswith(".BSE"):
+            news_symbol = news_symbol.replace(".BSE", ".NS")
+
         articles = await fetch_stock_news(
-            symbol=symbol,
+            symbol=news_symbol,
             country=country,
             limit=10
-        )
+)
 
     except Exception as exc:
         logger.exception("News fetching failed for %s", symbol)
