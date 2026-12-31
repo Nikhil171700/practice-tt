@@ -29,7 +29,9 @@ function RiskAnalysis({ company, period, onBack }) {
           },
           
           body: JSON.stringify({
-            symbol: company.symbol,
+            symbol: company.symbol.endsWith('.BSE')
+            ? company.symbol.replace('.BSE', '.NS')
+             : company.symbol,
             period: period
           })
         }
