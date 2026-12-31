@@ -16,7 +16,8 @@ function RiskAnalysis({ company, period, onBack }) {
     setRiskReport(null);
 
     try {
-
+       console.log("RISK REQUEST SYMBOL:", company.symbol);
+        console.log("RISK REQUEST PERIOD:", period);
       const response = await fetch(
         // 'http://127.0.0.1:8000/risk/analyze',
         'https://stock-market-zone-backend.onrender.com/risk/analyze',
@@ -26,7 +27,7 @@ function RiskAnalysis({ company, period, onBack }) {
           headers: {
             'Content-Type': 'application/json'
           },
-
+          
           body: JSON.stringify({
             symbol: company.symbol,
             period: period

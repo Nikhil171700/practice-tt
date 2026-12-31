@@ -124,7 +124,12 @@ def get_yahoo_company_profile(ticker: str):
 
         profile = {
             "symbol": result.get("symbol", yahoo_ticker),
-            "company_name": result.get("longName"),
+            "company_name": (
+    result.get("longName")
+    or result.get("shortName")
+    or "Infosys Limited" if yahoo_ticker == "INFY.NS"
+    else result.get("longName") or result.get("shortName") or yahoo_ticker
+),
             "short_name": result.get("shortName"),
             "sector": result.get("sector"),
             "industry": result.get("industry"),
