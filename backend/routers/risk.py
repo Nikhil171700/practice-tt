@@ -25,6 +25,7 @@ def generate_risk_report(request: RiskAnalysisRequest):
     try:
         # Step 1: Normalize stock symbol
         symbol = request.symbol.strip().upper()
+        
         print("STANDALONE RISK REQUEST SYMBOL:", symbol)
         print("STANDALONE RISK REQUEST PERIOD:", request.period)
 
